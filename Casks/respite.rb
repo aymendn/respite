@@ -18,8 +18,10 @@ cask "respite" do
     "~/Library/Preferences/app.respite.mac.plist",
   ]
 
-  caveats <<~EOS
-    Respite isn't notarized yet. If macOS blocks the first launch, open
-    System Settings → Privacy & Security and click "Open Anyway".
-  EOS
+  # Respite isn't notarized yet; clear the download flag so it opens without the Gatekeeper prompt.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Respite.app"]
+  end
+
 end

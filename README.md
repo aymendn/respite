@@ -25,7 +25,7 @@ brew tap aymendn/respite https://github.com/aymendn/respite && brew trust aymend
 brew install --cask aymendn/respite/respite
 ```
 
-Respite isn't notarized yet, so macOS asks once before the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**.
+Respite isn't notarized yet. The Homebrew install opens right away; with the `.dmg`, macOS asks once before the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**.
 
 ## How it works
 
