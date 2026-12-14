@@ -1,6 +1,6 @@
 cask "respite" do
-  version "1.0.0"
-  sha256 "340a34d774de7cd3e2f393e8139eaa24efd056afdf444c4951791283a28aae59"
+  version "1.0.1"
+  sha256 "a066e4c32359901aa5620173af32c62beeb771f6d2851b8d4f214c85ed0a0120"
 
   url "https://github.com/aymendn/respite/releases/download/v#{version}/Respite-#{version}.dmg"
   name "Respite"
