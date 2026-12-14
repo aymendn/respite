@@ -3,7 +3,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: [site/**]
+    paths: [site/**, Respite/Resources/Sky/**]
   workflow_dispatch:
 
 permissions:
