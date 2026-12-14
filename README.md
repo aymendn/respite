@@ -21,8 +21,8 @@
 Download the latest [`.dmg`](https://github.com/aymendn/respite/releases/latest), open it and drag Respite to Applications, or use [Homebrew](https://brew.sh):
 
 ```sh
-brew tap aymendn/tap && brew trust aymendn/tap
-brew install --cask aymendn/tap/respite
+brew tap aymendn/respite https://github.com/aymendn/respite && brew trust aymendn/respite
+brew install --cask aymendn/respite/respite
 ```
 
 Respite isn't notarized yet, so macOS asks once before the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**.
