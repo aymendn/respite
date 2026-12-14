@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The reminder orb. Nature and geometry only:
 /// - Posture: an arrow that lifts and settles, like straightening up.
-/// - Blink: an exclamation mark that gives two quick pulses, like a gentle tap on the shoulder.
+/// - Blink: an eye that blinks twice, slowly.
 /// `trigger` replays the animation each time it changes.
 struct WellnessGlyph: View {
     let kind: WellnessKind
@@ -15,12 +15,12 @@ struct WellnessGlyph: View {
 
     var body: some View {
         ZStack {
-            // A clean disc in the app colour: slightly lighter at the top, soft glow of the same colour.
+            // A clean disc in the app colour, slightly lighter at the top, resting on a soft shadow. No glow.
             Circle()
-                .fill(LinearGradient(colors: [Preferences.shared.appColor.tone(dark: colorScheme == .dark, toward: .white, by: 0.18), Theme.accent],
+                .fill(LinearGradient(colors: [Preferences.shared.appColor.tone(dark: colorScheme == .dark, toward: .white, by: 0.12), Theme.accent],
                                      startPoint: .top, endPoint: .bottom))
-                .overlay(Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1))
-                .shadow(color: Theme.accent.opacity(0.45), radius: size * 0.22)
+                .overlay(Circle().strokeBorder(.white.opacity(0.22), lineWidth: 1))
+                .shadow(color: .black.opacity(0.2), radius: size * 0.14, y: size * 0.05)
 
             switch kind {
             case .posture: posture
@@ -32,7 +32,7 @@ struct WellnessGlyph: View {
 
     private var posture: some View {
         Image(systemName: "arrow.up")
-            .font(.system(size: size * 0.42, weight: .heavy))
+            .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
             .foregroundStyle(glyphColor)
             .keyframeAnimator(initialValue: 0.0, trigger: trigger) { content, y in
                 content.offset(y: y)
@@ -46,20 +46,20 @@ struct WellnessGlyph: View {
             }
     }
 
-    /// Two quick pulses: grow, settle, grow, settle.
+    /// Two slow blinks: the eye closes and opens, twice.
     private var nudge: some View {
-        Image(systemName: "exclamationmark")
-            .font(.system(size: size * 0.42, weight: .heavy))
+        Image(systemName: "eye")
+            .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
             .foregroundStyle(glyphColor)
-            .keyframeAnimator(initialValue: 1.0, trigger: trigger) { content, scale in
-                content.scaleEffect(scale)
+            .keyframeAnimator(initialValue: 1.0, trigger: trigger) { content, open in
+                content.scaleEffect(x: 1, y: open)
             } keyframes: { _ in
                 KeyframeTrack {
-                    CubicKeyframe(1.28, duration: 0.16)
-                    SpringKeyframe(1.0, duration: 0.35, spring: .bouncy)
-                    LinearKeyframe(1.0, duration: 0.15)
-                    CubicKeyframe(1.28, duration: 0.16)
-                    SpringKeyframe(1.0, duration: 0.45, spring: .bouncy)
+                    CubicKeyframe(0.08, duration: 0.16)
+                    CubicKeyframe(1.0, duration: 0.26)
+                    LinearKeyframe(1.0, duration: 0.45)
+                    CubicKeyframe(0.08, duration: 0.16)
+                    CubicKeyframe(1.0, duration: 0.3)
                 }
             }
     }

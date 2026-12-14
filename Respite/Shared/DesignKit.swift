@@ -1,12 +1,11 @@
 import SwiftUI
 import AppKit
 
-/// A deliberately small palette: neutrals, plus one muted accent.
-/// On dark surfaces the accent is a soft light lavender-grey; in light mode a deeper indigo.
+/// A deliberately small palette: cool neutrals, plus one natural accent (sky blue by default).
 enum Theme {
     /// Near-black ink for glyphs drawn on light surfaces.
     static let ink = Color(red: 0.10, green: 0.10, blue: 0.13)
-    /// The app colour the user picked (Settings → General). Aurora teal by default.
+    /// The app colour the user picked (Settings → General). Sky blue by default.
     /// Reading it inside a view body makes that view follow changes.
     static var accent: Color { Preferences.shared.appColor.color }
     /// Neutral tile behind small icons.
@@ -28,37 +27,80 @@ enum Theme {
     /// Warm tone, used only where something should feel gentle (posture orb ripple, sounds UI).
     static let warm = Color(red: 0.98, green: 0.78, blue: 0.66)
 
+    /// The page behind cards and windows (matches the website): cool off-white by day, twilight navy by night.
+    static let paper = adaptive(dark: NSColor(srgbRed: 0.078, green: 0.106, blue: 0.180, alpha: 1),
+                                light: NSColor(srgbRed: 0.957, green: 0.965, blue: 0.976, alpha: 1))
+    /// Text over the sky: white by day, soft ivory by night.
+    static let skyInk = adaptive(dark: NSColor(srgbRed: 0.957, green: 0.949, blue: 0.918, alpha: 1),
+                                 light: NSColor.white)
+    /// Secondary text over the sky.
+    static let skySub = adaptive(dark: NSColor(srgbRed: 0.824, green: 0.851, blue: 0.902, alpha: 1),
+                                 light: NSColor.white.withAlphaComponent(0.92))
+    /// A soft wash behind text and buttons on the sky: deep blue, a little lighter by day.
+    static let skyMist = adaptive(dark: NSColor(srgbRed: 0.05, green: 0.08, blue: 0.18, alpha: 0.6),
+                                  light: NSColor(srgbRed: 0.06, green: 0.22, blue: 0.40, alpha: 0.36))
+    /// The shadow that lifts white text off the clouds.
+    static let skyShadow = adaptive(dark: NSColor.black.withAlphaComponent(0.3),
+                                    light: NSColor(srgbRed: 0.04, green: 0.16, blue: 0.32, alpha: 0.35))
 }
 
-/// The app colour choices: macOS system colours, so they adapt to light/dark mode by themselves.
+/// Respite's type: Averia Serif Libre for titles (bundled, SIL Open Font License), SF Rounded for everything else.
+enum Typeface {
+    private static let files = ["AveriaSerifLibre-Regular", "AveriaSerifLibre-Bold", "AveriaSerifLibre-Italic", "AveriaSerifLibre-BoldItalic"]
+
+    /// Makes the bundled title fonts available to this process. Call once at launch.
+    static func register() {
+        for name in files {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "ttf") else {
+                NSLog("Respite: font \(name) is missing from the app bundle")
+                continue
+            }
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+    }
+}
+
+extension Font {
+    /// A title in Averia Serif Libre. Keep it for display sizes (about 20 pt and up); it softens when small.
+    static func title(_ size: CGFloat, bold: Bool = true, italic: Bool = false) -> Font {
+        let face = bold ? (italic ? "AveriaSerifLibre-BoldItalic" : "AveriaSerifLibre-Bold")
+                        : (italic ? "AveriaSerifLibre-Italic" : "AveriaSerifLibre-Regular")
+        return .custom(face, fixedSize: size)
+    }
+}
+
+extension View {
+    /// Respite's text style for a window: SF Rounded by default (titles use Averia through `Font.title`).
+    /// Not `fontDesign(.rounded)`: that would also replace the custom title font.
+    func respiteType() -> some View { font(.system(size: 13, design: .rounded)) }
+}
+
+/// The app colour choices: a few calm, natural tones, each tuned for light and dark mode.
 enum AppColor: String, CaseIterable, Identifiable {
-    case aurora, tomato, orange, yellow, green, mint, teal, blue, indigo, purple, pink, graphite
+    case sky, sage, sun, clay, lavender, graphite
     var id: String { rawValue }
 
     var title: String { rawValue.capitalized }
 
-    /// Default colour, from a calm aurora palette (#4BCFD6 · #1A5092 · #346EA4 · #3D8FB1 · #A7DCEF):
-    /// the bright aurora teal on dark surfaces, a deeper teal-blue in light mode so it keeps contrast.
-    static let auroraColor = NSColor(name: "RespiteAurora") { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(srgbRed: 0x4B / 255, green: 0xCF / 255, blue: 0xD6 / 255, alpha: 1)
-            : NSColor(srgbRed: 0x3D / 255, green: 0x8F / 255, blue: 0xB1 / 255, alpha: 1)
+    /// (light mode, dark mode) as sRGB hex. Light-mode tones are deep enough for white text on them;
+    /// dark-mode tones are soft and pale, so they never glow on a dark surface.
+    private var hex: (light: UInt32, dark: UInt32) {
+        switch self {
+        case .sage: (0x2F6B48, 0x82B892)
+        case .sky: (0x2F72AE, 0x7FB2E0)
+        case .sun: (0x8A6A1C, 0xE2C27A)
+        case .clay: (0xA65A38, 0xE19D7C)
+        case .lavender: (0x625596, 0xB3A9E2)
+        case .graphite: (0x4C5550, 0xAEB5B0)
+        }
     }
 
     var nsColor: NSColor {
-        switch self {
-        case .aurora: Self.auroraColor
-        case .tomato: .systemRed
-        case .orange: .systemOrange
-        case .yellow: .systemYellow
-        case .green: .systemGreen
-        case .mint: .systemMint
-        case .teal: .systemTeal
-        case .blue: .systemBlue
-        case .indigo: .systemIndigo
-        case .purple: .systemPurple
-        case .pink: .systemPink
-        case .graphite: .systemGray
+        let (light, dark) = hex
+        return NSColor(name: NSColor.Name("Respite.\(rawValue)")) { appearance in
+            let value = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                           blue: CGFloat(value & 0xFF) / 255, alpha: 1)
         }
     }
 
@@ -187,7 +229,7 @@ struct GlassButtonStyle: ButtonStyle {
             case .large: (15, 20, 11)
             }
             configuration.label
-                .font(.system(size: font, weight: .semibold))
+                .font(.system(size: font, weight: .semibold, design: .rounded))
                 .labelStyle(.titleAndIcon)
                 .padding(.horizontal, h)
                 .padding(.vertical, v)
@@ -241,7 +283,7 @@ struct KeyCap: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .font(.system(size: 11, weight: .medium, design: .rounded))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(RoundedRectangle(cornerRadius: 5).fill(.primary.opacity(0.1)))
@@ -269,7 +311,7 @@ struct IconTile: View {
     var size: CGFloat = 22
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: size * 0.52, weight: .semibold))
+            .font(.system(size: size * 0.52, weight: .semibold, design: .rounded))
             .foregroundStyle(colors == [Theme.tile] ? Color.primary : Color.white)
             .frame(width: size, height: size)
             .background(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)

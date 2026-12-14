@@ -7,7 +7,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private var finished = false
 
     init(coordinator: AppCoordinator) {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 580),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 690),
                           styleMask: [.titled, .closable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         super.init()
@@ -19,11 +19,11 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
         let hosting = NSHostingView(rootView: OnboardingView(prefs: coordinator.prefs, coordinator: coordinator,
-                                                             finish: { [weak self] in self?.finish() }))
+                                                             finish: { [weak self] in self?.finish() }).respiteType())
         // The window decides the size; the view (which extends under the title bar) just fills it.
         hosting.sizingOptions = []
         window.contentView = hosting
-        window.setContentSize(NSSize(width: 800, height: 580))
+        window.setContentSize(NSSize(width: 860, height: 690))
         window.center()
         window.delegate = self
     }
@@ -65,13 +65,30 @@ struct OnboardingView: View {
 
     @State private var step = max(0, min(3, UserDefaults.standard.integer(forKey: "RespiteOnboardingStep")))
     private let stepCount = 4
+    private static let footerHeight: CGFloat = 84
+
+    /// The welcome step shows the sky in full, with the words above the clouds; later steps sit on a
+    /// paper card laid over the sky, which stays alive around it.
+    private var onSky: Bool { step == 0 }
 
     var body: some View {
         ZStack {
-            AuroraBackground(warmth: 0.4)
+            SkyBackground(time: 8)
                 .ignoresSafeArea()
-            LinearGradient(colors: [.clear, Theme.scrim], startPoint: .top, endPoint: .bottom)
+            RadialGradient(colors: [Theme.skyMist, Theme.skyMist.opacity(0)],
+                           center: UnitPoint(x: 0.5, y: 0.36), startRadius: 0, endRadius: 330)
+                .scaleEffect(x: 1.5, y: 1)
                 .ignoresSafeArea()
+                .opacity(onSky ? 1 : 0)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Theme.paper)
+                .shadow(color: .black.opacity(0.18), radius: 30, y: 12)
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.primary.opacity(0.06)))
+                .padding(.horizontal, 28)
+                .padding(.top, 40)
+                .padding(.bottom, Self.footerHeight)
+                .opacity(onSky ? 0 : 1)
+                .scaleEffect(onSky ? 0.97 : 1)
 
             VStack(spacing: 0) {
                 ZStack {
@@ -83,16 +100,21 @@ struct OnboardingView: View {
                         ))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.horizontal, onSky ? 44 : 60)
+                .padding(.top, onSky ? 40 : 60)
+                .padding(.bottom, onSky ? 0 : 20)
 
+                // The footer sits on the clouds, below the card.
                 footer
+                    .padding(.horizontal, 30)
+                    .frame(height: Self.footerHeight)
+                    .foregroundStyle(Theme.skyInk)
             }
-            .padding(.horizontal, 44)
-            .padding(.top, 40)
-            .padding(.bottom, 28)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
-        .foregroundStyle(.primary)
+        .foregroundStyle(onSky ? AnyShapeStyle(Theme.skyInk) : AnyShapeStyle(.primary))
+        .animation(.easeInOut(duration: 0.6), value: onSky)
     }
 
     @ViewBuilder
@@ -117,6 +139,9 @@ struct OnboardingView: View {
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: step)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(Theme.skyMist))
 
             HStack {
                 Button("Back") { go(-1) }
@@ -158,7 +183,7 @@ struct StepTransition: ViewModifier {
     func body(content: Content) -> some View {
         content
             .offset(x: x)
-            .blur(radius: x == 0 ? 0 : 12)
+            .blur(radius: x == 0 ? 0 : 6)
             .opacity(x == 0 ? 1 : 0)
     }
 }
@@ -169,10 +194,11 @@ struct StepHeader: View {
     var body: some View {
         VStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .font(.title(32))
+                .tracking(-0.6)
             Text(subtitle)
-                .font(.system(size: 15))
-                .foregroundStyle(.primary.opacity(0.75))
+                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .foregroundStyle(.primary.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 520)
         }
@@ -186,45 +212,26 @@ struct WelcomeStep: View {
 
     var body: some View {
         VStack(spacing: 22) {
-            RespiteMark(size: 128)
-                .reveal(appeared, blur: 20, scale: 0.7)
-            VStack(spacing: 10) {
+            RespiteMark(size: 96)
+                .reveal(appeared, blur: 10, y: 10, scale: 0.9)
+            VStack(spacing: 12) {
                 Text("Welcome to Respite")
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .font(.title(46))
+                    .tracking(-1)
                 Text("Focus in calm stretches, rest on time, and end the day feeling better than you started.")
-                    .font(.system(size: 16))
-                    .foregroundStyle(.primary.opacity(0.78))
+                    .font(.system(size: 17, weight: .medium, design: .rounded))
+                    .foregroundStyle(Theme.skySub)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: 480)
+                    .frame(maxWidth: 440)
             }
-            .reveal(appeared, blur: 12, y: 10)
-
-            HStack(spacing: 10) {
-                FeatureChip(symbol: "timer", text: "Focus timer in your menu bar")
-                FeatureChip(symbol: "display", text: "Gentle full-screen breaks")
-                FeatureChip(symbol: "heart.fill", text: "Posture & blink nudges")
-            }
-            .reveal(appeared, blur: 8, y: 16)
+            .reveal(appeared, blur: 6, y: 10, scale: 1)
         }
+        .padding(.bottom, 90)
         .onAppear {
             withAnimation(.spring(response: 0.9, dampingFraction: 0.85).delay(0.15)) { appeared = true }
         }
     }
 }
-
-struct FeatureChip: View {
-    let symbol: String
-    let text: String
-    var body: some View {
-        Label(text, systemImage: symbol)
-            .font(.system(size: 12.5, weight: .medium))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Capsule().fill(.primary.opacity(0.1)))
-            .overlay(Capsule().strokeBorder(.primary.opacity(0.14)))
-    }
-}
-
 
 // MARK: - Step 2: Rhythm
 
@@ -261,17 +268,17 @@ struct ModeCard: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: mode.symbol)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold, design: .rounded))
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(selected ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.12))))
                     .foregroundStyle(selected ? AnyShapeStyle(Preferences.shared.appColor.onColor(dark: colorScheme == .dark)) : AnyShapeStyle(.primary))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(mode.title).font(.system(size: 15, weight: .semibold))
+                    Text(mode.title).font(.system(size: 15, weight: .semibold, design: .rounded))
                     Text(Preferences.summary(rhythm))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(.primary.opacity(0.8))
                     Text(mode.blurb)
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 11.5, design: .rounded))
                         .foregroundStyle(.primary.opacity(0.65))
                         .lineLimit(1)
                 }
@@ -338,7 +345,7 @@ struct RhythmTuner: View {
                 .opacity(prefs.longBreaksEnabled ? 1 : 0.45)
             }
         }
-        .font(.system(size: 13, weight: .medium))
+        .font(.system(size: 13, weight: .medium, design: .rounded))
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.well))
     }
@@ -383,8 +390,10 @@ struct WellnessCard: View {
     var body: some View {
         VStack(spacing: 14) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Theme.well)
+                // The nudge over a little sky, the way it floats over whatever you're doing.
+                SkyBackground(time: kind == .posture ? 14 : 31, moon: false, followsPointer: false)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .saturation(enabled ? 1 : 0.2)
                 WellnessGlyphPreview(kind: kind, size: 70)
                     .saturation(enabled ? 1 : 0)
                     .opacity(enabled ? 1 : 0.5)
@@ -398,12 +407,12 @@ struct WellnessCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Toggle(isOn: $enabled) {
-                    Text(title).font(.system(size: 16, weight: .semibold))
+                    Text(title).font(.system(size: 16, weight: .semibold, design: .rounded))
                 }
                 .toggleStyle(.switch)
                 .tint(Theme.accent)
                 Text(detail)
-                    .font(.system(size: 12))
+                    .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(.primary.opacity(0.68))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -456,7 +465,8 @@ struct ReadyStep: View {
     private var summary: String {
         var text = "Focus for \(prefs.focusMinutes) min, then rest for \(TimeFormat.words(prefs.shortBreakDuration))."
         if prefs.longBreaksEnabled {
-            text += " Every \(prefs.longBreakEvery)th break is a \(prefs.longBreakMinutes) min long break."
+            let ordinal = NumberFormatter.localizedString(from: prefs.longBreakEvery as NSNumber, number: .ordinal)
+            text += " Every \(ordinal) break is a \(prefs.longBreakMinutes) min long break."
         }
         return text + " Your timer lives in the menu bar."
     }
@@ -473,8 +483,8 @@ struct SetupRow<Trailing: View>: View {
         HStack(spacing: 12) {
             IconTile(symbol: symbol, colors: colors, size: 30)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13.5, weight: .semibold))
-                Text(detail).font(.system(size: 11.5)).foregroundStyle(.primary.opacity(0.65))
+                Text(title).font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                Text(detail).font(.system(size: 11.5, design: .rounded)).foregroundStyle(.primary.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
@@ -496,7 +506,7 @@ struct ScreenRecordingRow: View {
                  detail: "Needs Screen Recording. One still image per display at the start of a break, never saved or sent.") {
             if allowed {
                 Label("Allowed", systemImage: "checkmark.circle.fill")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary.opacity(0.85))
             } else if asked {
                 Button("Open Settings") { DesktopSnapshotter.openPrivacySettings() }

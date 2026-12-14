@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Unit tests use the app as host; don't put up windows or timers then.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
+        Typeface.register()
         let coordinator = AppCoordinator()
         self.coordinator = coordinator
         coordinator.launch()

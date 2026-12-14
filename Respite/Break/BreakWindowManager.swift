@@ -16,7 +16,7 @@ final class BreakModel {
     var subtitle = ""
     var snapshots: [CGDirectDisplayID: CGImage] = [:]
     /// The background this break uses (fixed when it starts).
-    var background: BreakBackground = .aurora
+    var background: BreakBackground = .sky
 
     func shown(_ s: BreakStage) -> Bool { stage >= s && stage != .leaving }
 }
@@ -158,7 +158,7 @@ final class BreakWindowManager {
         let window = BreakWindow(screen: screen)
         window.contentView = NSHostingView(rootView: BreakView(model: model, engine: coordinator.engine,
                                                                prefs: coordinator.prefs, displayID: id,
-                                                               coordinator: coordinator))
+                                                               coordinator: coordinator).respiteType())
         window.orderFrontRegardless()
         windows[id] = window
     }

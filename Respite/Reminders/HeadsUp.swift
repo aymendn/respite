@@ -27,7 +27,7 @@ final class HeadsUpController {
             panel.contentView = NSHostingView(rootView: HeadsUpView(model: model, engine: coordinator.engine,
                                                                     coordinator: coordinator,
                                                                     message: Self.messages.randomElement()!,
-                                                                    close: { [weak self] in self?.hide() }))
+                                                                    close: { [weak self] in self?.hide() }).respiteType())
             if let screen = NSScreen.withMouse {
                 let frame = screen.visibleFrame
                 panel.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.maxY - size.height))
@@ -81,7 +81,7 @@ struct HeadsUpView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            IconTile(symbol: "leaf.fill", colors: [Theme.accent], size: 40)
+            RespiteMark(size: 40)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 0) {
                     Text("\(engine.nextBreakKind.title) break in ")
@@ -90,9 +90,9 @@ struct HeadsUpView: View {
                         .contentTransition(.numericText(countsDown: true))
                         .animation(.snappy, value: Int(engine.focusRemaining.rounded(.up)))
                 }
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 14.5, weight: .semibold, design: .rounded))
                 Text(message)
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 12.5, design: .rounded))
                     .foregroundStyle(.primary.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
@@ -110,18 +110,18 @@ struct HeadsUpView: View {
             Spacer(minLength: 0)
             Button(action: close) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
                     .frame(width: 20, height: 20)
                     .background(Circle().fill(.primary.opacity(0.1)))
             }
             .buttonStyle(.plain)
         }
-        .padding(16)
-        .frame(width: 440)
-        .background(PanelBackground(radius: 22))
-        .shadow(color: .black.opacity(0.3), radius: 16, y: 6)
+        .padding(14)
+        .frame(width: 410)
+        .background(PanelBackground(radius: 16))
+        .shadow(color: .black.opacity(0.16), radius: 22, y: 8)
         .foregroundStyle(.primary)
-        .reveal(model.visible, blur: 10, y: -28, scale: 0.94)
+        .reveal(model.visible, blur: 4, y: -20, scale: 0.98)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.top, 8)
     }
@@ -147,7 +147,7 @@ final class CursorCountdownController {
         generation += 1
         if panel != nil { return }
         let panel = FloatingPanel(size: size, level: NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1), clickThrough: true)
-        panel.contentView = NSHostingView(rootView: CountdownPill(model: model, engine: coordinator.engine))
+        panel.contentView = NSHostingView(rootView: CountdownPill(model: model, engine: coordinator.engine).respiteType())
         position = target()
         panel.setFrameOrigin(position)
         panel.orderFrontRegardless()
@@ -217,7 +217,7 @@ struct CountdownPill: View {
     var body: some View {
         let seconds = Int(engine.focusRemaining.rounded(.up))
         HStack(spacing: 10) {
-            IconTile(symbol: "leaf.fill", colors: [Theme.accent], size: 28)
+            RespiteMark(size: 26)
             HStack(spacing: 0) {
                 Text("\(engine.nextBreakKind.title) break in ")
                 Text(verbatim: String(seconds))
@@ -225,15 +225,15 @@ struct CountdownPill: View {
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.snappy, value: seconds)
             }
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: 14, weight: .semibold, design: .rounded))
         }
         .padding(.leading, 8)
         .padding(.trailing, 14)
         .padding(.vertical, 8)
         .background(PanelBackground(radius: 18))
-        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+        .shadow(color: .black.opacity(0.16), radius: 12, y: 4)
         .foregroundStyle(.primary)
-        .reveal(model.visible, blur: 8, scale: 0.6)
+        .reveal(model.visible, blur: 4, scale: 0.85)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(10)
     }

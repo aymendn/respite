@@ -85,29 +85,22 @@ enum MenuBarTimerStyle: String, CaseIterable, Identifiable {
 }
 
 enum BreakBackground: String, CaseIterable, Identifiable {
-    case desktop, aurora, silk, water, drift
+    case sky, desktop
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .sky: "Open sky"
         case .desktop: "Blurred desktop"
-        case .aurora: "Aurora"
-        case .silk: "Silk"
-        case .water: "Water"
-        case .drift: "Drift"
         }
     }
 
     /// Short label for the small preview tiles in Settings.
-    var shortTitle: String { self == .desktop ? "Desktop" : title }
+    var shortTitle: String { self == .desktop ? "Your desktop" : title }
 
-    /// The animated scene for this background, if it is one.
-    var scene: AmbientScene? {
+    var detail: String {
         switch self {
-        case .desktop: nil
-        case .aurora: .aurora
-        case .silk: .silk
-        case .water: .water
-        case .drift: .drift
+        case .sky: "Clouds by day, stars by night"
+        case .desktop: "Your screen melts into a soft blur"
         }
     }
 }
@@ -215,10 +208,10 @@ final class Preferences {
         reminderPosition = int("reminderPosition", 1)
 
         appearance = AppAppearance(rawValue: string("appearance")) ?? .system
-        appColor = AppColor(rawValue: string("appColor")) ?? .aurora
+        appColor = AppColor(rawValue: string("appColor")) ?? .sky
         menuBarStyle = MenuBarTimerStyle(rawValue: string("menuBarStyle")) ?? .remaining
-        breakBackground = BreakBackground(rawValue: string("breakBackground"))
-            ?? (CGPreflightScreenCaptureAccess() ? .desktop : .aurora)
+        // Earlier versions had other scenes (a meadow; aurora, silk, water, drift): they all become the sky.
+        breakBackground = BreakBackground(rawValue: string("breakBackground")) ?? .sky
         soundsEnabled = bool("soundsEnabled", true)
         volume = defaults.object(forKey: "volume") as? Double ?? 0.6
         idleResetMinutes = int("idleResetMinutes", 5)
@@ -226,9 +219,9 @@ final class Preferences {
 
     // MARK: Derived values
 
-    /// What a break actually shows: "Blurred desktop" needs Screen Recording; without it, Aurora.
+    /// What a break actually shows: "Blurred desktop" needs Screen Recording; without it, the sky.
     var effectiveBreakBackground: BreakBackground {
-        breakBackground == .desktop && !CGPreflightScreenCaptureAccess() ? .aurora : breakBackground
+        breakBackground == .desktop && !CGPreflightScreenCaptureAccess() ? .sky : breakBackground
     }
 
     var focusDuration: TimeInterval { TimeInterval(max(1, focusMinutes) * 60) }

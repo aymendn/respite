@@ -39,7 +39,7 @@ final class WellnessOrbController {
         let side = model.size * 2.6
         let size = NSSize(width: max(side, 240), height: side + 40)
         let panel = FloatingPanel(size: size, level: .statusBar, clickThrough: true)
-        panel.contentView = NSHostingView(rootView: WellnessOrbView(model: model))
+        panel.contentView = NSHostingView(rootView: WellnessOrbView(model: model).respiteType())
         if let screen = NSScreen.withMouse {
             panel.setFrameOrigin(Self.origin(for: prefs.reminderPosition, size: size, in: screen.visibleFrame))
         }
@@ -50,7 +50,7 @@ final class WellnessOrbController {
         Task {
             try? await Task.sleep(for: .milliseconds(30))
             guard gen == generation else { return }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.62)) { model.stage = .popped }
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.82)) { model.stage = .popped }
             try? await Task.sleep(for: .milliseconds(450))
             guard gen == generation else { return }
             withAnimation(.easeOut(duration: 0.3)) { model.stage = .playing }
@@ -84,7 +84,6 @@ final class WellnessOrbController {
 
 struct WellnessOrbView: View {
     let model: OrbModel
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let stage = model.stage
@@ -95,37 +94,36 @@ struct WellnessOrbView: View {
                 WellnessGlyph(kind: model.kind, size: model.size, trigger: stage == .playing)
             }
             .frame(width: model.size * 2.2, height: model.size * 2.2)
-            .scaleEffect(visible ? 1 : (stage == .leaving ? 0.4 : 0.2))
-            .blur(radius: visible ? 0 : 10)
+            .scaleEffect(visible ? 1 : (stage == .leaving ? 0.85 : 0.6))
+            .blur(radius: visible ? 0 : 4)
             .opacity(visible ? 1 : 0)
 
             Text(model.kind == .posture ? "Sit tall, shoulders soft" : "Blink slowly a few times")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Preferences.shared.appColor.onColor(dark: colorScheme == .dark))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(Theme.accent))
-                .shadow(color: Theme.accent.opacity(0.35), radius: 8, y: 2)
-                .reveal(stage == .playing, blur: 6, y: -6)
+                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(.regularMaterial))
+                .overlay(Capsule().strokeBorder(.primary.opacity(0.08)))
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+                .reveal(stage == .playing, blur: 3, y: -4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-/// Two soft rings that spread out once when the orb arrives.
+/// One faint ring that spreads out once when the orb arrives.
 struct RippleRings: View {
     let color: Color
     let active: Bool
 
     var body: some View {
         ZStack {
-            ForEach(0..<2, id: \.self) { i in
-                Circle()
-                    .stroke(color.opacity(0.8), lineWidth: 2)
-                    .scaleEffect(active ? 1.0 : 0.45)
-                    .opacity(active ? 0 : 0.9)
-                    .animation(.easeOut(duration: 1.3).delay(Double(i) * 0.28), value: active)
-            }
+            Circle()
+                .stroke(color.opacity(0.5), lineWidth: 1.5)
+                .scaleEffect(active ? 1.0 : 0.5)
+                .opacity(active ? 0 : 0.7)
+                .animation(.easeOut(duration: 1.6), value: active)
         }
     }
 }
