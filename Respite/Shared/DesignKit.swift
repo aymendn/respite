@@ -190,6 +190,33 @@ extension View {
     func reveal(_ shown: Bool, blur: CGFloat = 14, y: CGFloat = 0, scale: CGFloat = 0.97) -> some View {
         modifier(Reveal(shown: shown, blur: blur, y: y, scale: scale))
     }
+
+    /// Drifts in on appear, a beat after the item before it: `order` 0, 1, 2… staggers a group calmly.
+    /// `quick` is for places people open to glance and click, like the menu bar panel.
+    func cascade(_ order: Int, y: CGFloat = 8, quick: Bool = false) -> some View {
+        modifier(Cascade(order: order, y: y, quick: quick))
+    }
+}
+
+/// A soft rise-and-focus entrance on first appearance. Under Reduce Motion it only fades.
+struct Cascade: ViewModifier {
+    var order: Int
+    var y: CGFloat
+    var quick = false
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .reveal(shown, blur: reduceMotion ? 0 : 4, y: reduceMotion ? 0 : y, scale: 1)
+            .onAppear {
+                guard !shown else { return }
+                let animation: Animation = quick
+                    ? .spring(response: 0.3, dampingFraction: 0.9).delay(Double(order) * 0.025)
+                    : .spring(response: 0.75, dampingFraction: 0.9).delay(0.06 + Double(order) * 0.07)
+                withAnimation(animation) { shown = true }
+            }
+    }
 }
 
 /// Liquid Glass on macOS 26+, a material capsule before that.
@@ -209,15 +236,18 @@ struct GlassButtonStyle: ButtonStyle {
     enum Size { case small, regular, large }
     var prominent = false
     var size: Size = .regular
+    /// Opaque, with a soft shadow: for buttons resting on busy clouds, where glass would vanish.
+    var solid = false
 
     func makeBody(configuration: Configuration) -> some View {
-        GlassButtonBody(configuration: configuration, prominent: prominent, size: size)
+        GlassButtonBody(configuration: configuration, prominent: prominent, size: size, solid: solid)
     }
 
     private struct GlassButtonBody: View {
         let configuration: ButtonStyleConfiguration
         let prominent: Bool
         let size: Size
+        let solid: Bool
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.colorScheme) private var colorScheme
         @State private var hovering = false
@@ -235,9 +265,18 @@ struct GlassButtonStyle: ButtonStyle {
                 .padding(.vertical, v)
                 .foregroundStyle((prominent ? Preferences.shared.appColor.onColor(dark: colorScheme == .dark) : Color.primary)
                     .opacity(isEnabled ? 1 : 0.55))
-                .background(Capsule().fill(prominent ? AnyShapeStyle(Theme.accent.opacity(hovering ? 0.95 : 0.85))
-                                                     : AnyShapeStyle(Color.primary.opacity(hovering ? 0.12 : 0.06))))
-                .modifier(GlassCapsule())
+                .background {
+                    if solid {
+                        Capsule()
+                            .fill(prominent ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.paper))
+                            .overlay(Capsule().fill(Color.white.opacity(hovering ? 0.08 : 0)))
+                            .shadow(color: .black.opacity(0.22), radius: 10, y: 3)
+                    } else {
+                        Capsule().fill(prominent ? AnyShapeStyle(Theme.accent.opacity(hovering ? 0.95 : 0.85))
+                                                 : AnyShapeStyle(Color.primary.opacity(hovering ? 0.12 : 0.06)))
+                            .modifier(GlassCapsule())
+                    }
+                }
                 .contentShape(Capsule())
                 .scaleEffect(configuration.isPressed ? 0.95 : 1)
                 .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)

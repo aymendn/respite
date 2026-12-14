@@ -51,15 +51,16 @@ struct QuickLookView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
+            header.cascade(0, y: 3, quick: true)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 hero(now: context.date)
             }
             .padding(.top, 14)
-            controls.padding(.top, 16)
-            summary.padding(.top, 16)
-            Divider().padding(.top, 14).padding(.horizontal, 2)
-            footer.padding(.top, 10)
+            .cascade(1, quick: true)
+            controls.padding(.top, 16).cascade(2, quick: true)
+            summary.padding(.top, 16).cascade(3, quick: true)
+            Divider().padding(.top, 14).padding(.horizontal, 2).cascade(4, y: 0, quick: true)
+            footer.padding(.top, 10).cascade(4, y: 4, quick: true)
         }
         .padding(16)
         // Room at the bottom for a band of clouds, below the footer.
@@ -121,6 +122,8 @@ struct QuickLookView: View {
                 .font(.system(size: 12.5, weight: .medium, design: .rounded))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.5), value: info.label)
             Text(info.time)
                 .font(.system(size: 46, weight: .light, design: .rounded))
                 .tracking(-0.5)
@@ -202,6 +205,15 @@ struct QuickLookView: View {
             }
         }
         .frame(height: 30)
+        .animation(.spring(response: 0.5, dampingFraction: 0.9), value: phaseKey)
+    }
+
+    private var phaseKey: Int {
+        switch engine.phase {
+        case .focusing: 0
+        case .onBreak: 1
+        case .paused: 2
+        }
     }
 
     // MARK: Summary

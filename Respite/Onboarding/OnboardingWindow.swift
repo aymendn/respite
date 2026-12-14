@@ -134,18 +134,19 @@ struct OnboardingView: View {
             HStack(spacing: 7) {
                 ForEach(0..<stepCount, id: \.self) { i in
                     Capsule()
-                        .fill(.primary.opacity(i == step ? 0.95 : 0.28))
+                        .fill(i == step ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.22)))
                         .frame(width: i == step ? 22 : 7, height: 7)
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: step)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(Capsule().fill(Theme.skyMist))
+            .padding(.horizontal, 11)
+            .padding(.vertical, 8)
+            // Solid, like the buttons: on the clouds a translucent pill lost the dots.
+            .background(Capsule().fill(Theme.paper).shadow(color: .black.opacity(0.22), radius: 10, y: 3))
 
             HStack {
                 Button("Back") { go(-1) }
-                    .buttonStyle(GlassButtonStyle())
+                    .buttonStyle(GlassButtonStyle(solid: true))
                     .opacity(step == 0 ? 0 : 1)
                     .disabled(step == 0)
 
@@ -156,7 +157,7 @@ struct OnboardingView: View {
                 } label: {
                     Text(primaryTitle).frame(minWidth: 110)
                 }
-                .buttonStyle(GlassButtonStyle(prominent: true, size: .large))
+                .buttonStyle(GlassButtonStyle(prominent: true, size: .large, solid: true))
                 .keyboardShortcut(.defaultAction)
             }
         }
@@ -242,16 +243,19 @@ struct RhythmStep: View {
         VStack(spacing: 22) {
             StepHeader(title: "Pick your rhythm",
                        subtitle: "How long do you want to focus, and how long should you rest? You can change this any time from the menu bar.")
+                .cascade(0)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(FocusMode.allCases) { mode in
+                ForEach(Array(FocusMode.allCases.enumerated()), id: \.element) { index, mode in
                     ModeCard(mode: mode, rhythm: mode.preset ?? prefs.rhythm, selected: prefs.mode == mode) {
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { prefs.apply(mode) }
                     }
+                    .cascade(1 + index)
                 }
             }
             .frame(maxWidth: 620)
             RhythmTuner(prefs: prefs)
                 .frame(maxWidth: 620)
+                .cascade(5)
         }
     }
 }
@@ -365,13 +369,16 @@ struct WellnessStep: View {
         VStack(spacing: 24) {
             StepHeader(title: "Care beyond your eyes",
                        subtitle: "Small nudges between breaks. They float by for a few seconds and never block a click.")
+                .cascade(0)
             HStack(spacing: 16) {
                 WellnessCard(kind: .posture, title: "Posture", detail: "A reminder to sit tall and relax your shoulders.",
                              enabled: $prefs.postureEnabled, minutes: $prefs.postureMinutes,
                              options: [10, 15, 20, 30, 45, 60]) { coordinator.previewWellness(.posture) }
+                .cascade(1)
                 WellnessCard(kind: .blink, title: "Blink", detail: "Screens make us blink less. This brings it back.",
                              enabled: $prefs.blinkEnabled, minutes: $prefs.blinkMinutes,
                              options: [5, 10, 15, 20, 30]) { coordinator.previewWellness(.blink) }
+                .cascade(2)
             }
             .frame(maxWidth: 620)
         }
@@ -390,8 +397,8 @@ struct WellnessCard: View {
     var body: some View {
         VStack(spacing: 14) {
             ZStack {
-                // The nudge over a little sky, the way it floats over whatever you're doing.
-                SkyBackground(time: kind == .posture ? 14 : 31, moon: false, followsPointer: false)
+                // The nudge over a plain sky: the window's clouds are already all around it.
+                SkyView.Base()
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .saturation(enabled ? 1 : 0.2)
                 WellnessGlyphPreview(kind: kind, size: 70)
@@ -436,8 +443,8 @@ struct ReadyStep: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            RespiteMark(size: 60)
-            StepHeader(title: "You're all set", subtitle: summary)
+            RespiteMark(size: 60).cascade(0, y: 0)
+            StepHeader(title: "You're all set", subtitle: summary).cascade(1)
             VStack(spacing: 0) {
                 SetupRow(symbol: "paintpalette.fill", colors: [Theme.accent],
                          title: "Make it yours",
@@ -459,6 +466,7 @@ struct ReadyStep: View {
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.well))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.primary.opacity(0.1)))
             .frame(maxWidth: 600)
+            .cascade(2)
         }
     }
 
