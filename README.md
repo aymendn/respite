@@ -1,128 +1,143 @@
 <p align="center">
-  <img src=".github/assets/logo.svg" width="112" alt="Respite">
-</p>
-
-<h1 align="center">Respite</h1>
-
-<p align="center">
-  <b>Focus deeply. Rest gently.</b><br>
-  A calm focus timer for your Mac menu bar, with gentle full-screen breaks<br>and posture &amp; blink reminders.
-</p>
-
-<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/break-dark.gif">
-    <img src=".github/assets/break-light.gif" width="720" alt="Your desktop melts into a Respite break, then comes back">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/hero-dark.png">
+    <img src=".github/assets/shots/hero-light.png" alt="Respite: a calm focus timer for the Mac menu bar, with full-screen breaks under an open sky">
   </picture>
 </p>
 
-## Breaks that respect your flow
+<p align="center">
+  <b>A calm focus timer for your Mac menu bar.</b><br>
+  It keeps time while you work, and reminds you to look up before your eyes and shoulders have to.
+</p>
 
-A heads-up a minute before each break, one-click snoozes, and a small countdown next to your pointer for the last few seconds. Your focus timer lives in the menu bar.
+<p align="center">
+  <a href="https://github.com/aymendn/respite/releases/latest"><b>Download for Mac</b></a> ·
+  <a href="https://aymendn.github.io/respite/">Website</a> ·
+  Free and open source · macOS 14 or later
+</p>
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/menubar-dark.png">
-        <img src=".github/assets/menubar-light.png" width="300" alt="Menu bar panel">
-      </picture>
-      <br><sub>Menu bar panel</sub>
-    </td>
-    <td align="center" width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/heads-up-dark.png">
-        <img src=".github/assets/heads-up-light.png" width="400" alt="Heads-up before a break">
-      </picture>
-      <br><sub>Heads-up before a break</sub>
-    </td>
-  </tr>
-</table>
+## How it works
 
-## Breaks that feel good
+### 1. Pick your rhythm
 
-Your desktop melts into a blur, or rest under a slow animated scene. Longer breaks add a breathing guide: 4 seconds in, 6 out.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/break-screen-dark.jpg">
-  <img src=".github/assets/break-screen-light.jpg" alt="A long break with the Silk background and breathing guide">
-</picture>
-
-## Rest under your own sky
-
-Four GPU-drawn scenes, calm and slow, each tinted with your app colour, in light or dark.
-
-<table>
-  <tr>
-    <td align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/scene-aurora-dark.gif">
-        <img src=".github/assets/scene-aurora-light.gif" width="200" alt="Aurora">
-      </picture>
-      <br><b>Aurora</b>
-    </td>
-    <td align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/scene-silk-dark.gif">
-        <img src=".github/assets/scene-silk-light.gif" width="200" alt="Silk">
-      </picture>
-      <br><b>Silk</b>
-    </td>
-    <td align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/scene-water-dark.gif">
-        <img src=".github/assets/scene-water-light.gif" width="200" alt="Water">
-      </picture>
-      <br><b>Water</b>
-    </td>
-    <td align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/scene-drift-dark.gif">
-        <img src=".github/assets/scene-drift-light.gif" width="200" alt="Drift">
-      </picture>
-      <br><b>Drift</b>
-    </td>
-  </tr>
-</table>
-
-## Posture &amp; blink
-
-Small reminders that float by for a few seconds and never block a click.
+Pomodoro, Eye Care, Deep Focus or your own. A short welcome sets it up in under a minute.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/reminders-dark.png">
-    <img src=".github/assets/reminders-light.png" width="480" alt="Posture and blink reminders">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-1-dark.jpg">
+    <img src=".github/assets/shots/onboarding-1-light.jpg" width="640" alt="Choosing a focus rhythm during setup">
+  </picture>
+</p>
+
+### 2. Work, with a quiet timer in the menu bar
+
+Click the timer for the panel: start a break early, snooze it, or pause for the afternoon.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/menubar-dark.png">
+    <img src=".github/assets/shots/menubar-light.png" width="320" alt="The menu bar panel with the countdown, snooze buttons and the day so far">
+  </picture>
+</p>
+
+### 3. A heads-up before each break
+
+A minute before, a small card lets you finish your thought. Never a surprise.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/headsup-dark.png">
+    <img src=".github/assets/shots/headsup-light.png" width="420" alt="Heads-up card: short break in 49:56, finish this thought">
+  </picture>
+</p>
+
+### 4. Rest under an open sky
+
+Your screen opens onto a calm sky of drifting dot clouds that part around your pointer. Blue with white clouds by day; a twilight sky with a small moon and a few stars when your Mac is dark. Longer breaks add a breathing guide: 4 seconds in, 6 out. Prefer your own desktop? Let it melt into a soft blur instead.
+
+<picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/break-long-dark.jpg">
+    <img src=".github/assets/shots/break-long-light.jpg" alt="A long break: open sky, dot clouds, breathing guide and countdown">
+  </picture>
+
+### 5. Posture and blink, gently
+
+Small nudges float by for a few seconds and never block a click.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/posture-dark.png">
+    <img src=".github/assets/shots/posture-light.png" width="200" alt="Posture reminder: sit tall, shoulders soft">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/blink-dark.png">
+    <img src=".github/assets/shots/blink-light.png" width="200" alt="Blink reminder: blink slowly a few times">
   </picture>
 </p>
 
 ## Make it yours
 
-Pomodoro, Eye Care, Deep Focus or your own rhythm. Pick an app colour, light or dark (or follow the system), how strict breaks are, and where reminders appear.
+Light, dark or follow your Mac. Choose how strict breaks are, how often reminders come and where they appear, and see how your day went.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/settings-dark.png">
-  <img src=".github/assets/settings-light.png" alt="Respite settings">
-</picture>
+<table>
+  <tr>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/settings-focus-dark.png">
+    <img src=".github/assets/shots/settings-focus-light.png" alt="Settings: focus and breaks">
+  </picture></td>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/settings-breakScreen-dark.png">
+    <img src=".github/assets/shots/settings-breakScreen-light.png" alt="Settings: break screen background">
+  </picture></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/settings-wellness-dark.png">
+    <img src=".github/assets/shots/settings-wellness-light.png" alt="Settings: posture and blink reminders">
+  </picture></td>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/settings-today-dark.png">
+    <img src=".github/assets/shots/settings-today-light.png" alt="Settings: the day so far">
+  </picture></td>
+  </tr>
+</table>
 
 <details>
-<summary><b>First launch</b></summary>
+<summary><b>The welcome, step by step</b></summary>
 <br>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/onboarding-dark.png">
-  <img src=".github/assets/onboarding-light.png" alt="Respite welcome screen">
-</picture>
+<table>
+  <tr>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-0-dark.jpg">
+    <img src=".github/assets/shots/onboarding-0-light.jpg" alt="Welcome to Respite">
+  </picture></td>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-1-dark.jpg">
+    <img src=".github/assets/shots/onboarding-1-light.jpg" alt="Pick your rhythm">
+  </picture></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-2-dark.jpg">
+    <img src=".github/assets/shots/onboarding-2-light.jpg" alt="Care beyond your eyes: posture and blink">
+  </picture></td>
+    <td width="50%"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-3-dark.jpg">
+    <img src=".github/assets/shots/onboarding-3-light.jpg" alt="All set">
+  </picture></td>
+  </tr>
+</table>
 </details>
 
 ## Features
 
 - **Focus timer in the menu bar**, with long breaks every few sessions and an optional "wait for me after each break".
-- **Full-screen breaks** on every display: blurred desktop or an animated scene, plus a breathing guide on longer breaks.
+- **Full-screen breaks** on every display: an open sky of dot clouds (day or night, with your Mac) or your blurred desktop, plus a breathing guide on longer breaks.
 - **Heads-up, snooze and pointer countdown**, so a break never takes you by surprise.
 - **Posture & blink reminders**: pick how often, how big, and where.
 - **Skip rules** from casual to hardcore, and snooze limits.
 - **Pauses when you're away**: time away counts as a break.
-- **Your colour, your theme**: light, dark or system, in the app, the breaks and the scenes.
+- **Your colour, your theme**: sky blue by default, or sage, sun, clay, lavender or graphite; light, dark or system.
 
 ## Requirements
 
@@ -169,7 +184,11 @@ Everything stays on your Mac. Screen Recording is optional and only used for the
 
 ## Website
 
-`site/` holds a one-page landing page (plain HTML, no build step, light and dark themes). Open `site/index.html` to view it, or serve the folder with GitHub Pages or any static host.
+`site/` holds a one-page landing page (plain HTML, no build step, light and dark themes). Serve the folder (for example `python3 -m http.server` inside `site/`) and open it: the sky uses WebGL, which can't read images over `file://`.
+
+The sky is one painting and one script, in `Respite/Resources/Sky/`: `sky.js` redraws `clouds.jpg` as drifting dots that part around the pointer, with stars and a small moon at night. The app shows it in a web view on break screens, onboarding, the menu bar panel and Settings; the site links to the same files (`site/sky.js`, `site/clouds.jpg`). The app icon and `site/logo.svg` are generated from the same painting: run `swift tools/make_icon.swift` after changing it.
+
+Screenshots live in `.github/assets/shots/` (the site links to them as `site/shots/`). To retake one, `swift tools/shoot_app.swift <name> <seconds> [launch arguments]` launches the debug build and captures its windows (for example `-RespiteDebugShow longbreak -appearance dark`). `tools/promo/render.sh` renders the hero at the top of this README from `tools/promo/hero.html`, and `tools/shoot_site.sh <name>` screenshots the site.
 
 ## Acknowledgements
 

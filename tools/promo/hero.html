@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- The README / launch-post hero: the dot sky, the name, and real screenshots of the app.
+     Rendered to .github/assets/shots/hero-{light,dark}.png by tools/promo/render.sh. Open with ?theme=dark for night. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,700;1,400&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #fff; --glass: rgba(255,255,255,.18); --line: rgba(255,255,255,.35); --shadow: 0 30px 80px rgba(8,30,60,.35); }
+  .dark { --glass: rgba(255,255,255,.08); --line: rgba(255,255,255,.16); --shadow: 0 30px 80px rgba(0,0,0,.5); }
+  html, body { margin: 0; }
+  body { width: 1600px; height: 1000px; overflow: hidden; position: relative; font-family: "SF Pro Rounded", ui-rounded, Nunito, sans-serif; color: var(--ink); background: #2f74b6; }
+  .dark body, body.dark { background: #131d3a; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .top { position: absolute; top: 70px; left: 0; right: 0; text-align: center; text-shadow: 0 2px 30px rgba(10,40,80,.25); }
+  .brand { display: inline-flex; align-items: center; gap: 18px; }
+  .brand img { width: 84px; height: 84px; filter: drop-shadow(0 8px 20px rgba(0,20,50,.3)); }
+  .brand span { font-family: "Averia Serif Libre", serif; font-weight: 700; font-size: 76px; letter-spacing: -.01em; }
+  h1 { margin: 18px 0 0; font-family: "Averia Serif Libre", serif; font-weight: 700; font-size: 46px; }
+  h1 em { font-weight: 400; }
+  .pills { margin-top: 22px; display: flex; justify-content: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .pills span { padding: 8px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); text-shadow: none; }
+  .shot { position: absolute; filter: drop-shadow(0 24px 40px rgba(8,30,60,.35)); }
+  .dark .shot, body.dark .shot { filter: drop-shadow(0 24px 40px rgba(0,0,0,.5)); }
+  .mac { left: 400px; top: 365px; width: 800px; border-radius: 16px; overflow: hidden; border: 6px solid rgba(10,14,24,.92); box-shadow: var(--shadow); position: absolute; }
+  .mac img { display: block; width: 100%; }
+  .menubar { left: 70px; top: 395px; width: 320px; }
+  .heads { left: 1205px; top: 395px; width: 350px; }
+  .orbs { position: absolute; left: 1225px; top: 545px; display: flex; gap: 6px; }
+  .orbs img { width: 155px; filter: drop-shadow(0 18px 30px rgba(8,30,60,.3)); }
+  .label { position: absolute; font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; text-shadow: 0 1px 12px rgba(10,40,80,.4); }
+</style></head>
+<body>
+<canvas id="sky"></canvas>
+<div class="top">
+  <div class="brand"><img src="../../site/icon.png" alt=""><span>Respite</span></div>
+  <h1>Focus deeply. <em>Rest</em> gently.</h1>
+  <div class="pills"><span>Menu bar focus timer</span><span>Full-screen breaks</span><span>Posture &amp; blink nudges</span><span>Free &amp; open source</span></div>
+</div>
+<img class="shot menubar" id="menubar" alt="">
+<div class="mac"><img id="break" alt=""></div>
+<img class="shot heads" id="heads" alt="">
+<div class="orbs"><img id="posture" alt=""><img id="blink" alt=""></div>
+<script src="../../site/sky.js"></script>
+<script>
+  var dark = new URLSearchParams(location.search).get("theme") === "dark", m = dark ? "dark" : "light";
+  if (dark) document.body.classList.add("dark");
+  var s = "../../.github/assets/shots/";
+  document.getElementById("menubar").src = s + "menubar-" + m + ".png";
+  document.getElementById("break").src = s + "break-long-" + m + ".jpg";
+  document.getElementById("heads").src = s + "headsup-" + m + ".png";
+  document.getElementById("posture").src = s + "posture-" + m + ".png";
+  document.getElementById("blink").src = s + "blink-" + m + ".png";
+  Sky.mount(document.getElementById("sky"), { src: "../../site/clouds.jpg", anchor: 1, lift: 0.3, zoom: 0.62, offset: 20,
+    moon: function (w, h) { return [w * 0.86, h * 0.13, 26]; } });
+  Sky.setNight(dark, true);
+</script>
+</body></html>
