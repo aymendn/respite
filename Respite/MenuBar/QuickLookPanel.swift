@@ -24,7 +24,7 @@ final class QuickLookPanelController: NSObject, NSPopoverDelegate {
     func open(below button: NSStatusBarButton) {
         // A fresh view each time, so it always opens in its current state.
         let hosting = NSHostingController(rootView: QuickLookView(engine: coordinator.engine, prefs: coordinator.prefs,
-                                                                   coordinator: coordinator))
+                                                                   coordinator: coordinator).respiteType())
         hosting.sizingOptions = .preferredContentSize
         popover.contentViewController = hosting
         // Popovers otherwise take the menu bar's look (which follows the wallpaper); use the app's theme.
@@ -55,16 +55,21 @@ struct QuickLookView: View {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 hero(now: context.date)
             }
-            .padding(.top, 6)
-            controls.padding(.top, 12)
-            if prefs.longBreaksEnabled {
-                cycle.padding(.top, 12)
-            }
-            rows.padding(.top, 10)
+            .padding(.top, 14)
+            controls.padding(.top, 16)
+            summary.padding(.top, 16)
+            Divider().padding(.top, 14).padding(.horizontal, 2)
             footer.padding(.top, 10)
         }
-        .padding(14)
+        .padding(16)
+        // Room at the bottom for a band of clouds, below the footer.
+        .padding(.bottom, 46)
         .frame(width: 300)
+        .background(alignment: .bottom) {
+            CloudStrip(time: 6, zoom: 0.42).frame(height: 64)
+        }
+        // A solid page behind it all, so the panel reads the same over any wallpaper or window.
+        .background(Theme.paper.padding(-20))
         .tint(Theme.accent)
         .foregroundStyle(.primary)
     }
@@ -85,7 +90,7 @@ struct QuickLookView: View {
                 Button("Customize…") { coordinator.openSettings() }
             } label: {
                 Label(prefs.mode.title, systemImage: prefs.mode.symbol)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.visible)
@@ -98,7 +103,7 @@ struct QuickLookView: View {
                 coordinator.openSettings()
             } label: {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
@@ -111,34 +116,30 @@ struct QuickLookView: View {
     @ViewBuilder
     private func hero(now: Date) -> some View {
         let info = heroInfo(now: now)
-        VStack(spacing: 4) {
-            Image(systemName: info.symbol)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Theme.accent)
-                .symbolEffect(.pulse, isActive: engine.isPaused || engine.isAway)
-                .frame(height: 22)
+        VStack(spacing: 2) {
             Text(info.label)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 12.5, weight: .medium, design: .rounded))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(info.time)
-                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .font(.system(size: 46, weight: .light, design: .rounded))
+                .tracking(-0.5)
                 .monospacedDigit()
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.snappy(duration: 0.35), value: info.time)
             Capsule()
-                .fill(.primary.opacity(0.12))
-                .frame(height: 4)
+                .fill(.primary.opacity(0.08))
+                .frame(height: 3)
                 .overlay(alignment: .leading) {
                     GeometryReader { geo in
                         Capsule()
                             .fill(Theme.accent)
-                            .frame(width: max(4, geo.size.width * info.progress))
+                            .frame(width: max(3, geo.size.width * info.progress))
                             .animation(.easeInOut(duration: 0.5), value: info.progress)
                     }
                 }
-                .frame(width: 180)
-                .padding(.top, 6)
+                .padding(.horizontal, 10)
+                .padding(.top, 10)
         }
     }
 
@@ -186,7 +187,7 @@ struct QuickLookView: View {
                         .buttonStyle(GlassButtonStyle(prominent: true, size: .small))
                 case .locked, .hidden:
                     Text("Enjoy the break")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
             case .paused:
@@ -203,57 +204,29 @@ struct QuickLookView: View {
         .frame(height: 30)
     }
 
-    // MARK: Cycle
+    // MARK: Summary
 
-    private var cycle: some View {
+    /// Two quiet lines instead of a dashboard: where you are in the cycle, and how today is going.
+    private var summary: some View {
+        let kind = engine.nextBreakKind
         let total = max(1, prefs.longBreakEvery)
         let done = min(engine.shortBreaksSinceLong, total - 1)
-        return HStack(spacing: 10) {
-            Text("Session \(done + 1) of \(total)")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
-            Spacer()
-            HStack(spacing: 6) {
-                ForEach(0..<total, id: \.self) { index in
-                    ZStack {
-                        if index < done {
-                            Circle().fill(Theme.accent)
-                        } else if index == done {
-                            Circle().fill(.primary.opacity(0.12))
-                            ProgressRing(progress: engine.isOnBreak ? 1 : engine.focusProgress, lineWidth: 2)
-                        } else {
-                            Circle().fill(.primary.opacity(0.12))
-                        }
-                    }
-                    .frame(width: index == total - 1 ? 13 : 10, height: index == total - 1 ? 13 : 10)
-                    .help(index == total - 1 ? "A long break follows this session" : "")
-                }
-            }
+        let next = "\(kind.title) break · \(TimeFormat.compact(engine.duration(for: kind)))"
+        let breaks = engine.today.breaksTaken
+        var today = "\(TimeFormat.compact(engine.today.focusSeconds)) focused today · \(breaks) \(breaks == 1 ? "break" : "breaks")"
+        if prefs.skipDifficulty != .hardcore, let left = engine.snoozesRemaining {
+            today += " · \(left) \(left == 1 ? "snooze" : "snoozes") left"
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.primary.opacity(0.06)))
-    }
-
-    // MARK: Rows
-
-    /// Four small stats in a 2×2 grid inside one panel — compact, so the popover stays small.
-    private var rows: some View {
-        let kind = engine.nextBreakKind
-        let snoozes = prefs.skipDifficulty == .hardcore ? "Off" : engine.snoozesRemaining.map(String.init) ?? "∞"
-        return Grid(horizontalSpacing: 0, verticalSpacing: 0) {
-            GridRow {
-                StatCell(symbol: "bolt.fill", value: TimeFormat.compact(engine.focusElapsed), label: "This session")
-                StatCell(symbol: "leaf.fill", value: "\(kind.title) · \(TimeFormat.compact(engine.duration(for: kind)))", label: "Next break")
-            }
-            Divider().overlay(.primary.opacity(0.04)).gridCellColumns(2)
-            GridRow {
-                StatCell(symbol: "chart.bar.fill", value: TimeFormat.compact(engine.today.focusSeconds),
-                         label: "Today · \(engine.today.breaksTaken) \(engine.today.breaksTaken == 1 ? "break" : "breaks")")
-                StatCell(symbol: "zzz", value: snoozes, label: "Snoozes left")
-            }
+        return VStack(spacing: 3) {
+            Text(prefs.longBreaksEnabled ? "Session \(done + 1) of \(total) · next, a \(next.lowercased())" : "Next, a \(next.lowercased())")
+            Text(today)
         }
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.primary.opacity(0.06)))
+        .font(.system(size: 11.5, design: .rounded))
+        .foregroundStyle(.secondary)
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Footer
@@ -283,38 +256,8 @@ struct QuickLookView: View {
             Button { coordinator.quit() } label: { Label("Quit", systemImage: "power") }
                 .buttonStyle(.plain)
         }
-        .font(.system(size: 12, weight: .medium))
+        .font(.system(size: 12, weight: .medium, design: .rounded))
         .foregroundStyle(.secondary)
         .padding(.horizontal, 4)
-    }
-}
-
-struct StatCell: View {
-    let symbol: String
-    let value: String
-    let label: String
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 14)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(value)
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-                Text(label)
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

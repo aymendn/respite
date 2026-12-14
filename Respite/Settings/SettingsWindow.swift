@@ -13,10 +13,10 @@ final class SettingsWindowController {
     private let selection = SettingsSelection()
 
     init(coordinator: AppCoordinator) {
-        let sidebar = NSHostingController(rootView: SettingsSidebar(selection: selection))
+        let sidebar = NSHostingController(rootView: SettingsSidebar(selection: selection).respiteType())
         sidebar.sizingOptions = []
         let detail = NSHostingController(rootView: SettingsDetail(selection: selection, prefs: coordinator.prefs,
-                                                                  engine: coordinator.engine, coordinator: coordinator))
+                                                                  engine: coordinator.engine, coordinator: coordinator).respiteType())
         detail.sizingOptions = []
 
         let split = NSSplitViewController()
@@ -90,10 +90,22 @@ struct SettingsSidebar: View {
     @Bindable var selection: SettingsSelection
 
     var body: some View {
+        // Clouds rise along the bottom of the sidebar, below the pages. Stacked under the list rather than
+        // over it: the list is an AppKit scroll view and would cover the clouds' web view.
+        VStack(spacing: 0) {
+            list
+            CloudStrip(time: 18, zoom: 0.8)
+                .frame(height: 110)
+                .frame(maxWidth: .infinity)
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    private var list: some View {
         List {
             HStack(spacing: 8) {
                 RespiteMark(size: 22)
-                Text("Respite").font(.system(size: 14, weight: .semibold))
+                Text("Respite").font(.system(size: 14, weight: .semibold, design: .rounded))
             }
             .padding(.leading, 8)
             .padding(.top, 2)
@@ -136,11 +148,11 @@ private struct SidebarRow: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: item.symbol)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundStyle(selected ? shade : Theme.accent)
                     .frame(width: 18)
                 Text(item.title)
-                    .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                    .font(.system(size: 13, weight: selected ? .semibold : .regular, design: .rounded))
                     .foregroundStyle(selected ? shade : Color.primary)
                 Spacer(minLength: 0)
             }
@@ -431,8 +443,7 @@ struct BreakScreenPane: View {
     }
 }
 
-/// Small live tiles, one per break background, so each can be seen before choosing it.
-/// The animated ones really run (tiny Metal views, in the app colour).
+/// Live tiles, one per break background, so each can be seen before choosing it. The sky really runs.
 struct BackgroundTiles: View {
     let selection: BreakBackground
     let desktopAllowed: Bool
@@ -444,17 +455,22 @@ struct BackgroundTiles: View {
                 Button { choose(option) } label: {
                     VStack(spacing: 5) {
                         tile(option)
-                            .frame(height: 52)
+                            .frame(height: 104)
                             .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                                     .strokeBorder(selection == option ? Theme.accent : Color.primary.opacity(0.12),
                                                   lineWidth: selection == option ? 2 : 1)
                             )
-                        Text(option.shortTitle)
-                            .font(.system(size: 11, weight: selection == option ? .semibold : .regular))
-                            .foregroundStyle(selection == option ? Color.primary : Color.secondary)
-                            .lineLimit(1)
+                        VStack(spacing: 1) {
+                            Text(option.shortTitle)
+                                .font(.system(size: 12, weight: selection == option ? .semibold : .regular, design: .rounded))
+                                .foregroundStyle(selection == option ? Color.primary : Color.secondary)
+                            Text(option.detail)
+                                .font(.system(size: 11, design: .rounded))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .lineLimit(1)
                     }
                     .contentShape(Rectangle())
                 }
@@ -468,8 +484,8 @@ struct BackgroundTiles: View {
 
     @ViewBuilder
     private func tile(_ option: BreakBackground) -> some View {
-        if let scene = option.scene {
-            AmbientBackground(scene: scene, warmth: 0.35)
+        if option == .sky {
+            SkyBackground(time: 12, moon: false, followsPointer: false)
         } else {
             // Blurred desktop: a soft stand-in (we never show your real screen here).
             ZStack {
@@ -481,7 +497,7 @@ struct BackgroundTiles: View {
             .overlay(alignment: .topTrailing) {
                 if !desktopAllowed {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .padding(4)
                         .background(Circle().fill(.black.opacity(0.45)))
@@ -593,9 +609,9 @@ struct AboutPane: View {
                 HStack(spacing: 12) {
                     RespiteMark(size: 44)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Respite").font(.system(size: 15, weight: .semibold))
+                        Text("Respite").font(.system(size: 15, weight: .semibold, design: .rounded))
                         Text("A calm focus timer with gentle breaks and posture & blink reminders.")
-                            .font(.system(size: 12))
+                            .font(.system(size: 12, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -617,11 +633,11 @@ struct AboutPane: View {
                         .foregroundStyle(Theme.accent)
                 }
                 Text("The main inspiration for Respite: its gentle breaks, heads-up reminders and calm feel.")
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 11.5, design: .rounded))
                     .foregroundStyle(.secondary)
                 LabeledContent("Craft Anything", value: "Built with it")
                 Text("The main tool used to study, plan and build Respite.")
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 11.5, design: .rounded))
                     .foregroundStyle(.secondary)
                 LabeledContent("TomatoBar") {
                     Link("github.com/ivoronin/TomatoBar",
@@ -629,7 +645,7 @@ struct AboutPane: View {
                         .foregroundStyle(Theme.accent)
                 }
                 Text("The menu bar popover, event log, URL commands and \"wait after break\" were inspired by TomatoBar (MIT licence).")
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 11.5, design: .rounded))
                     .foregroundStyle(.secondary)
             }
         }
