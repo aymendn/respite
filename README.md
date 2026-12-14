@@ -35,8 +35,8 @@ Pomodoro, Eye Care, Deep Focus or your own. A short welcome sets it up in under 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-1-dark.jpg">
-    <img src=".github/assets/shots/onboarding-1-light.jpg" width="640" alt="Choosing a focus rhythm during setup">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-1-dark.png">
+    <img src=".github/assets/shots/onboarding-1-light.png" width="640" alt="Choosing a focus rhythm during setup">
   </picture>
 </p>
 
@@ -119,22 +119,22 @@ Light, dark or follow your Mac. Choose how strict breaks are, how often reminder
 <table>
   <tr>
     <td width="50%"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-0-dark.jpg">
-    <img src=".github/assets/shots/onboarding-0-light.jpg" alt="Welcome to Respite">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-0-dark.png">
+    <img src=".github/assets/shots/onboarding-0-light.png" alt="Welcome to Respite">
   </picture></td>
     <td width="50%"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-1-dark.jpg">
-    <img src=".github/assets/shots/onboarding-1-light.jpg" alt="Pick your rhythm">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-1-dark.png">
+    <img src=".github/assets/shots/onboarding-1-light.png" alt="Pick your rhythm">
   </picture></td>
   </tr>
   <tr>
     <td width="50%"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-2-dark.jpg">
-    <img src=".github/assets/shots/onboarding-2-light.jpg" alt="Care beyond your eyes: posture and blink">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-2-dark.png">
+    <img src=".github/assets/shots/onboarding-2-light.png" alt="Care beyond your eyes: posture and blink">
   </picture></td>
     <td width="50%"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-3-dark.jpg">
-    <img src=".github/assets/shots/onboarding-3-light.jpg" alt="All set">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shots/onboarding-3-dark.png">
+    <img src=".github/assets/shots/onboarding-3-light.png" alt="All set">
   </picture></td>
   </tr>
 </table>
