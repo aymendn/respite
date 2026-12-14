@@ -206,3 +206,4 @@ Screenshots live in `.github/assets/shots/` (the site links to them as `site/sho
 - **[LookAway](https://lookaway.com)**: the main inspiration for Respite: its gentle breaks, heads-up reminders and calm feel.
 - **Craft Anything**: the main tool used to study, plan and build Respite.
 - **[TomatoBar](https://github.com/ivoronin/TomatoBar)** (MIT): inspired the menu bar popover, event log, URL commands and "wait after break".
+- **[BigSoundBank](https://bigsoundbank.com)** (CC0) by Joseph Sardin: every sound in Respite is a real recording from it (robins, water drops, a small stream and a mouse click). There's no music and nothing synthesized; `tools/fetch_sounds.sh` rebuilds them.
