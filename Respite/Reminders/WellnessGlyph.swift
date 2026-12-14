@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The reminder orb. Nature and geometry only:
 /// - Posture: an arrow that lifts and settles, like straightening up.
-/// - Blink: an eye that blinks twice, slowly.
+/// - Blink: an exclamation mark that gently pulses twice.
 /// `trigger` replays the animation each time it changes.
 struct WellnessGlyph: View {
     let kind: WellnessKind
@@ -46,20 +46,19 @@ struct WellnessGlyph: View {
             }
     }
 
-    /// Two slow blinks: the eye closes and opens, twice.
+    /// Two gentle pulses: the mark swells a little and settles, twice.
     private var nudge: some View {
-        Image(systemName: "eye")
-            .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
+        Image(systemName: "exclamationmark")
+            .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
             .foregroundStyle(glyphColor)
-            .keyframeAnimator(initialValue: 1.0, trigger: trigger) { content, open in
-                content.scaleEffect(x: 1, y: open)
+            .keyframeAnimator(initialValue: 1.0, trigger: trigger) { content, scale in
+                content.scaleEffect(scale)
             } keyframes: { _ in
                 KeyframeTrack {
-                    CubicKeyframe(0.08, duration: 0.16)
-                    CubicKeyframe(1.0, duration: 0.26)
-                    LinearKeyframe(1.0, duration: 0.45)
-                    CubicKeyframe(0.08, duration: 0.16)
-                    CubicKeyframe(1.0, duration: 0.3)
+                    CubicKeyframe(1.15, duration: 0.25)
+                    SpringKeyframe(1.0, duration: 0.5, spring: .bouncy)
+                    CubicKeyframe(1.15, duration: 0.25)
+                    SpringKeyframe(1.0, duration: 0.6, spring: .bouncy)
                 }
             }
     }
