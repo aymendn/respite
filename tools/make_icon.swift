@@ -1,52 +1,141 @@
-// Renders Respite's app icon (1024×1024 PNG): one white glyph — the menu-bar progress ring —
-// on a calm, softly graded background. Deliberately minimal.
-// Usage: swift tools/make_icon.swift <out.png>
+// Renders Respite's app icon: open blue sky above a bank of clouds drawn as soft dots, the same look as the
+// break screens and the website. The clouds are sampled from the sky painting (Respite/Resources/Sky/clouds.jpg),
+// so the icon and the app always match. Writes site/logo.svg (the one vector source), every size the app's icon
+// set needs, and the website's PNG fallback. AppKit skips SVG filters, so the tile's shadow is added here.
+// Usage: swift tools/make_icon.swift   (run from the repository root)
 import AppKit
 
-let size: CGFloat = 1024
-let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon.png"
+let painting = URL(fileURLWithPath: "Respite/Resources/Sky/clouds.jpg")
+let svgURL = URL(fileURLWithPath: "site/logo.svg")
+let iconSet = URL(fileURLWithPath: "Respite/Assets.xcassets/AppIcon.appiconset")
 
-let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size),
-                           bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                           colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-NSGraphicsContext.saveGraphicsState()
-NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-let ctx = NSGraphicsContext.current!.cgContext
-let space = CGColorSpaceCreateDeviceRGB()
-func color(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor {
-    CGColor(colorSpace: space, components: [r, g, b, a])!
+guard let data = try? Data(contentsOf: painting), let source = NSBitmapImageRep(data: data) else {
+    fatalError("can't read \(painting.path)")
 }
 
-// macOS icon grid: 824 pt body centred in the 1024 canvas.
-let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-let squircle = CGPath(roundedRect: body, cornerWidth: 186, cornerHeight: 186, transform: nil)
+// MARK: Sampling the painting
 
-ctx.saveGState()
-ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 28, color: color(0, 0, 0, 0.3))
-ctx.addPath(squircle); ctx.setFillColor(color(0, 0, 0)); ctx.fillPath()
-ctx.restoreGState()
+/// Average colour of a small patch of the painting around (x, y), in its pixels.
+func sample(_ x: Double, _ y: Double, radius: Int = 3) -> (r: Double, g: Double, b: Double) {
+    var r = 0.0, g = 0.0, b = 0.0, n = 0.0
+    for dy in -radius...radius {
+        for dx in -radius...radius {
+            let px = min(source.pixelsWide - 1, max(0, Int(x) + dx * 2))
+            let py = min(source.pixelsHigh - 1, max(0, Int(y) + dy * 2))
+            guard let c = source.colorAt(x: px, y: py)?.usingColorSpace(.sRGB) else { continue }
+            r += c.redComponent; g += c.greenComponent; b += c.blueComponent; n += 1
+        }
+    }
+    return (r / n, g / n, b / n)
+}
 
-// Background: #346EA4 → #1A5092 from the aurora palette.
-ctx.saveGState()
-ctx.addPath(squircle); ctx.clip()
-let bg = CGGradient(colorsSpace: space, colors: [color(0x34 / 255, 0x6E / 255, 0xA4 / 255), color(0x1A / 255, 0x50 / 255, 0x92 / 255)] as CFArray, locations: [0, 1])!
-ctx.drawLinearGradient(bg, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
-ctx.restoreGState()
+func smoothstep(_ a: Double, _ b: Double, _ x: Double) -> Double {
+    let t = max(0, min(1, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+}
 
-// Glyph: the menu-bar mark, large — a faint full ring, a bright progress arc from 12 o'clock, and a centre dot.
-let center = CGPoint(x: 512, y: 512)
-let ringRadius: CGFloat = 230
-ctx.setLineWidth(62)
-ctx.setLineCap(.round)
-ctx.setStrokeColor(color(1, 1, 1, 0.28))
-ctx.addArc(center: center, radius: ringRadius, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
-ctx.strokePath()
-ctx.setStrokeColor(color(1, 1, 1))
-ctx.addArc(center: center, radius: ringRadius, startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi * 0.68, clockwise: true)
-ctx.strokePath()
-ctx.setFillColor(color(1, 1, 1))
-ctx.fillEllipse(in: CGRect(x: 512 - 56, y: 512 - 56, width: 112, height: 112))
+func hex(_ r: Double, _ g: Double, _ b: Double) -> String {
+    String(format: "#%02x%02x%02x", Int(max(0, min(1, r)) * 255), Int(max(0, min(1, g)) * 255), Int(max(0, min(1, b)) * 255))
+}
 
-NSGraphicsContext.restoreGraphicsState()
-try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
-print("wrote", out)
+// MARK: Layout (icon units: a 1024 canvas with the standard 824 tile)
+
+let tile = (x: 100.0, y: 100.0, size: 824.0, radius: 186.0)
+let gap = 41.0                       // dot spacing: about 20 across, so the dots still read at small sizes
+let row = gap * 0.8660254            // hex rows
+
+// The part of the painting shown in the tile: a square on the right-hand cloud tower, with the painting's
+// top edge pushed down so the upper half of the icon stays open sky.
+let side = Double(source.pixelsHigh) * 0.95
+let crop = (x: Double(source.pixelsWide) - side * 1.25, y: Double(source.pixelsHigh) - side, size: side)
+let lift = 0.1
+
+func paintingPoint(_ ix: Double, _ iy: Double) -> (Double, Double) {
+    let u = (ix - tile.x) / tile.size, v = (iy - tile.y) / tile.size - lift
+    return (crop.x + u * crop.size, crop.y + v * crop.size)
+}
+
+// The open sky's colour, from the top of the painting.
+let skyTop = sample(Double(source.pixelsWide) * 0.5, 8)
+let skyLow = sample(Double(source.pixelsWide) * 0.3, Double(source.pixelsHigh) * 0.42)
+
+var dots = ""
+var j = 0
+var y = tile.y + gap * 0.5
+while y < tile.y + tile.size + gap {
+    var x = tile.x + gap * 0.5 + (j % 2 == 0 ? 0 : gap * 0.5)
+    while x < tile.x + tile.size + gap {
+        let (px, py) = paintingPoint(x, y)
+        let c = sample(px, py)
+        // How cloudy this spot is: the sky is deep blue with little red; clouds are near white.
+        let cloud = smoothstep(0.5, 0.88, c.r)
+        if cloud > 0.04 {
+            let radius = gap * 0.47 * (0.35 + 0.65 * pow(cloud, 0.7))
+            // Sunlit tops stay white; the undersides and folds take a soft blue-grey, so the bank has volume.
+            let luma = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+            let light = smoothstep(0.70, 0.95, luma)
+            let shade = (r: 0.70 + 0.30 * light, g: 0.79 + 0.21 * light, b: 0.92 + 0.08 * light)
+            dots += String(format: "    <circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"%@\"/>\n",
+                           x, y, radius, hex(shade.r, shade.g, shade.b))
+        }
+        x += gap
+    }
+    y += row
+    j += 1
+}
+
+let svg = """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Generated by tools/make_icon.swift from Respite/Resources/Sky/clouds.jpg. Edit the script, not this file. -->
+  <defs>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="\(hex(skyTop.r * 0.96, skyTop.g * 0.96, skyTop.b))"/>
+      <stop offset="1" stop-color="\(hex(skyLow.r * 1.08, skyLow.g * 1.05, skyLow.b))"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="100" x2="0" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#sky)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#gloss)"/>
+\(dots)  </g>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185.5" fill="none" stroke="#000" stroke-opacity="0.08"/>
+</svg>
+
+"""
+try! svg.write(to: svgURL, atomically: true, encoding: .utf8)
+print("wrote", svgURL.path)
+
+// MARK: PNGs
+
+guard let image = NSImage(contentsOf: svgURL) else { fatalError("can't read \(svgURL.path)") }
+
+func render(_ pixels: Int) -> Data {
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
+                               bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                               colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSGraphicsContext.current!.imageInterpolation = .high
+    let ctx = NSGraphicsContext.current!.cgContext
+    let k = CGFloat(pixels) / 1024
+    // Below 64 px a shadow only muddies the edge.
+    if pixels >= 64 {
+        ctx.setShadow(offset: CGSize(width: 0, height: -10 * k), blur: 24 * k,
+                      color: CGColor(srgbRed: 0.03, green: 0.12, blue: 0.25, alpha: 0.3))
+    }
+    image.draw(in: NSRect(x: 0, y: 0, width: pixels, height: pixels))
+    NSGraphicsContext.restoreGraphicsState()
+    return rep.representation(using: .png, properties: [:])!
+}
+
+for size in [16, 32, 64, 128, 256, 512, 1024] {
+    let out = iconSet.appendingPathComponent("icon-\(size).png")
+    try! render(size).write(to: out)
+    print("wrote", out.path)
+}
+try! render(512).write(to: URL(fileURLWithPath: "site/icon.png"))
+print("wrote site/icon.png")
