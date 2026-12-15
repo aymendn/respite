@@ -21,8 +21,7 @@
 Download the latest [`.dmg`](https://github.com/aymendn/respite/releases/latest), open it and drag Respite to Applications, or use [Homebrew](https://brew.sh):
 
 ```sh
-brew tap aymendn/respite https://github.com/aymendn/respite && brew trust aymendn/respite
-brew install --cask aymendn/respite/respite
+brew tap aymendn/respite https://github.com/aymendn/respite && brew install --cask aymendn/respite/respite
 ```
 
 Respite isn't notarized yet. The Homebrew install opens right away; with the `.dmg`, macOS asks once before the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**.
@@ -207,3 +206,7 @@ Screenshots live in `.github/assets/shots/` (the site links to them as `site/sho
 - **[Craft Anything](https://github.com/storytold/craft-anything)**: the main tool used to study, plan and build Respite.
 - **[TomatoBar](https://github.com/ivoronin/TomatoBar)** (MIT): inspired the menu bar popover, event log, URL commands and "wait after break".
 - **[BigSoundBank](https://bigsoundbank.com)** (CC0) by Joseph Sardin: every sound in Respite is a real recording from it (robins, water drops, a small stream and a mouse click). There's no music and nothing synthesized; `tools/fetch_sounds.sh` rebuilds them.
+
+## License
+
+[MIT](LICENSE)
