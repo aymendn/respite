@@ -11,17 +11,15 @@ cask "respite" do
 
   app "Respite.app"
 
+  # Respite isn't notarized yet; clear the download flag so it opens without the Gatekeeper prompt.
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/Respite.app"]
+  end
+
   uninstall quit: "app.respite.mac"
 
   zap trash: [
     "~/Library/Logs/Respite",
     "~/Library/Preferences/app.respite.mac.plist",
   ]
-
-  # Respite isn't notarized yet; clear the download flag so it opens without the Gatekeeper prompt.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Respite.app"]
-  end
-
 end
